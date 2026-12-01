@@ -1,0 +1,36 @@
+name: Native CLI integration
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: NousResearch/hermes-agent
+          ref: a428f5344f777ccafe389c79d5b09384abef1437
+          path: stock-hermes
+          persist-credentials: false
+      - name: Set up stock Hermes with its locked PM toolchain
+        uses: ./stock-hermes/.github/actions/setup-pm
+        with:
+          extras: '[]'
+          python-cache-dependency-glob: |
+            stock-hermes/pyproject.toml
+            stock-hermes/uv.lock
+      - name: Install, list, and apply the exact revision
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          source="$GITHUB_REPOSITORY"
+          if [[ "$EVENT" == pull_request ]]; then
+            source="file://$GITHUB_WORKSPACE"
+          fi
+          printf 'Plugin source: %s @ %s\n' "$source" "$GITHUB_SHA"
+          git -C stock-hermes rev-parse HEAD
+          python3 tests/integration.py --source "$source" --ref "$GITHUB_SHA"
