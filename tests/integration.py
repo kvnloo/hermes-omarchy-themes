@@ -38,9 +38,12 @@ def check(root, source, ref):
     print(run(env, '--version').splitlines()[0], flush=True)
     run(env, cli, '--help', code=2)
     print(run(env, 'plugins', 'install', source, '--ref', ref, '--enable').strip(), flush=True)
+    assert 'tokyo-night' in run(env, cli, 'list').splitlines()
     run(control, 'config', 'set', 'display.skin', 'default')
     assert 'Applied omarchy-tokyo-night' in run(env, cli, 'apply', 'tokyo-night')
     assert run(env, 'config', 'get', 'display.skin').strip() == 'omarchy-tokyo-night'
+    assert 'tokyo-night (active)' in run(env, cli, 'list').splitlines()
+    print('Validated omarchy-themes list and apply in the installed profile', flush=True)
     stock = json.loads((ROOT / 'stock.json').read_text())['themes']
     fixture = root / 'data.js'
     community = [{**stock[0], 'slug': 'sample-blue'}, {**stock[-1], 'slug': 'sample-light'}]

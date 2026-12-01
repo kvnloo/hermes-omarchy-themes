@@ -4,8 +4,11 @@ Use named Omarchy palettes in the Hermes classic CLI, Ink TUI, and Desktop. The 
 
 ## Install and choose a skin
 
+The plugin is on `feat/omarchy-skins`, not `main`. Look up the branch tip and pass its full commit SHA to the installer. To repeat an install exactly, reuse the same SHA.
+
 ```sh
-hermes plugins install kvnloo/hermes-omarchy-themes
+ref=$(git ls-remote https://github.com/kvnloo/hermes-omarchy-themes.git refs/heads/feat/omarchy-skins | cut -f1)
+hermes plugins install kvnloo/hermes-omarchy-themes --ref "$ref"
 hermes omarchy-themes list
 hermes omarchy-themes apply tokyo-night
 ```
